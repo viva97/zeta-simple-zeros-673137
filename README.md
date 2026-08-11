@@ -91,6 +91,14 @@ on 2026-08-11. Independent verification and peer review are welcome; the
 natural next step is a Lean port of Lemma 3 (the square-root profile) and the
 deduction.
 
+A second campaign the same day ([docs/campaign-2.md](docs/campaign-2.md))
+proved this bound is near-optimal within its method family (gap-horizon
+transfer-operator certificates cap at ≈0.6734; pure pair-energy methods at
+0.674826; unconditional sieve input cannot open bandwidth λ>1), and reduced
+the route to 0.675+ to a single open lemma — the off-line pair bridge
+composition — with strong certified evidence and exact counterexamples
+delimiting its proof.
+
 ## License
 
 MIT
