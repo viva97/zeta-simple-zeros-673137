@@ -23,7 +23,16 @@ $N_0^s(T,2T)$ counts simple zeros on the critical line.
 | Anthropic Theorem D (`anthropics/zeta-23-lean`) | 0.672500703679… |
 | `ainta/zeta-simple-zeros` | 0.673008527927… |
 | preceding `trmdy/zeta-simple-zeros-673137` design | 0.673137630699… |
+| [`tawanerguo-cn/zeta-simple-zeros`](https://github.com/tawanerguo-cn/zeta-simple-zeros) (same-day public candidate) | 0.673192911473… |
+| [`npip99/zeta-zeros`](https://github.com/npip99/zeta-zeros) (same-day public candidate) | 0.673195198901… |
 | **this design** | **0.673200117012…** |
+
+The two same-day candidates above were located only after this certificate
+and its initial draft were complete.  The present figure is numerically
+larger than the closer `npip99` value by
+$0.0000049181112412813\ldots$ in proportion.  This comparison is context,
+not an independent validation or a claim of accepted priority; all of these
+new results still require mathematical review.
 
 The bandwidth-one certificate-class obstruction in the Anthropic Lean
 artifact is approximately $0.681828687464$.  Thus this optimization does not

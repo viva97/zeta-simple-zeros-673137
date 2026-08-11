@@ -36,6 +36,22 @@ rigorously certified finite extension, not an end-to-end Lean theorem. This
 record documents contribution provenance without presuming the project-level
 citation or authorship arrangement for any merged or published version.
 
+## Contemporaneous same-day candidates
+
+After the exact design, full certificate replay, and initial draft were
+complete, a public scan located two independent repositories reporting nearby
+same-day candidates:
+
+- `tawanerguo-cn/zeta-simple-zeros` reports
+  `0.6731929114731422535...`;
+- `npip99/zeta-zeros` reports `0.6731951989015205755...`.
+
+The present value is numerically higher than the second by
+`0.0000049181112412813...` in proportion.  Neither repository supplied code,
+data, parameters, or proof ideas used by this retuning.  Their full
+certificates were not independently replayed in this session, so this is a
+chronology and numerical-comparison note, not a validity or priority finding.
+
 ## Original 67.313763% construction
 
 This result was produced on 2026-08-11 in a single coordinated session:
@@ -78,3 +94,5 @@ improve the bound of `ainta/zeta-simple-zeros`.
 - Lean 4 artifact: https://github.com/anthropics/zeta-23-lean
 - Ainta record: https://github.com/ainta/zeta-simple-zeros
 - Preceding 67.313763% repository: https://github.com/trmdy/zeta-simple-zeros-673137
+- Same-day 67.319291% candidate: https://github.com/tawanerguo-cn/zeta-simple-zeros
+- Same-day 67.319519% candidate: https://github.com/npip99/zeta-zeros

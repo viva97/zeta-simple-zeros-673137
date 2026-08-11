@@ -29,6 +29,15 @@ from the Anthropic paper and the stability argument from
 therefore be described as a rigorously certified **record candidate** pending
 independent mathematical review, rather than as a peer-reviewed record.
 
+Two independent same-day repositories, located after this certificate and
+its initial draft were complete, report candidates at
+[`0.673192911473...`](https://github.com/tawanerguo-cn/zeta-simple-zeros) and
+[`0.673195198901...`](https://github.com/npip99/zeta-zeros).  The value here
+is numerically higher than the latter by
+(0.0000049181112412813ldots) in proportion.  Neither repository was an
+input to this retuning, and this ordering does not substitute for independent
+review of any claim.
+
 ## Exact retuning
 
 The complete rational design is in
