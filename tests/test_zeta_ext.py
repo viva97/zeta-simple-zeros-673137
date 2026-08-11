@@ -5,7 +5,7 @@ import unittest
 
 from flint import arb, ctx, fmpq
 
-from zeta_ext import design
+from zeta_ext import design, legacy_design
 from zeta_ext.h0_cert import window_functional, window_min_enclosure
 from zeta_ext.kernel import (
     MT_SPEC,
@@ -20,6 +20,12 @@ from zeta_ext.verify_general import CertificateSpec, uniform_weights
 
 
 class SincTests(unittest.TestCase):
+    def test_exact_zero(self):
+        value, first, second = sinc_derivatives(arb(0))
+        self.assertEqual(value, arb(1))
+        self.assertEqual(first, arb(0))
+        self.assertTrue(second.overlaps(-arb(1) / 3))
+
     def test_series_matches_closed_form(self):
         ctx.prec = 128
         for z0 in [0.05, 0.3, 0.6, 0.74, 0.76, 0.9, 1.5, 3.0]:
@@ -106,6 +112,12 @@ class DeductionTests(unittest.TestCase):
         eta = r_val / a_val
         bound = (m * h_low - eta * 6 * p * (m - 1)) / (m - r_val)
         self.assertTrue(bound >= arb(design.FINAL_BOUND_RATIONAL))
+        self.assertLess(abs(float(bound.mid()) - 0.6732001170127619), 1e-14)
+
+    def test_preceding_record_arithmetic(self):
+        ctx.prec = 192
+        bound, _, _, _ = legacy_design.final_bound()
+        self.assertTrue(bound >= arb(legacy_design.FINAL_BOUND_RATIONAL))
         self.assertLess(abs(float(bound.mid()) - 0.6731376306993446), 1e-14)
 
     def test_reduces_to_ainta_formula_with_unit_cap(self):

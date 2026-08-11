@@ -83,7 +83,7 @@ def _sinc_closed(z: arb) -> Tuple[arb, arb, arb]:
 def _intersect(a: arb, b: arb) -> arb:
     try:
         both = a.intersection(b)
-    except (AttributeError, ValueError):
+    except AttributeError:
         return a
     return both
 
@@ -96,7 +96,9 @@ def sinc_derivatives(z: arb) -> Tuple[arb, arb, arb]:
     """
 
     upper = z.abs_upper()
-    if float(upper) <= SERIES_RADIUS:
+    if arb(upper) == 0:
+        return arb(1), arb(0), -arb(1) / 3
+    if arb(upper) <= arb(fmpq(3, 4)):
         z2 = z * z
         value = arb(1)
         first = arb(0)
@@ -122,13 +124,32 @@ def sinc_derivatives(z: arb) -> Tuple[arb, arb, arb]:
         n0 = SERIES_TERMS
         up = arb(upper)
         up_pow = up ** (2 * n0)
-        value += arb(0, float(_series_tail_bound(up_pow, n0, 0).abs_upper()))
-        first += arb(0, float(_series_tail_bound(up_pow / up, n0, 1).abs_upper()))
+        # ``arb(mid, radius)`` receives a binary64 radius.  Round the Arb
+        # upper bound upward before constructing that ball; nearest rounding
+        # here would be needlessly non-rigorous by up to half an ulp.
+        value_tail = math.nextafter(
+            float(_series_tail_bound(up_pow, n0, 0).abs_upper()),
+            math.inf,
+        )
+        first_tail = math.nextafter(
+            float(
+                _series_tail_bound(up ** (2 * n0 - 1), n0, 1).abs_upper()
+            ),
+            math.inf,
+        )
+        second_tail = math.nextafter(
+            float(
+                _series_tail_bound(up ** (2 * n0 - 2), n0, 2).abs_upper()
+            ),
+            math.inf,
+        )
+        value += arb(0, value_tail)
+        first += arb(0, first_tail)
         second += arb(
-            0, float(_series_tail_bound(up_pow / (up * up), n0, 2).abs_upper())
+            0, second_tail
         )
         value = _intersect(value, z.sinc())
-        if float(z.abs_lower()) >= 0.05:
+        if arb(z.abs_lower()) >= arb(fmpq(1, 20)):
             cv, cd1, cd2 = _sinc_closed(z)
             value = _intersect(value, cv)
             first = _intersect(first, cd1)

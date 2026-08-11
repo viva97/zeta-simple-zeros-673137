@@ -1,95 +1,117 @@
-# A 67.3137630699% lower bound for simple zeros of the Riemann zeta function
+# A 67.3200117012% lower-bound candidate for simple zeros of zeta
 
-This repository proves and reproducibly verifies
+This repository gives a reproducibly certified candidate for
 
 $$
 \liminf_{T\to\infty}\frac{N_0^s(T,2T)}{N(T,2T)}
-\;\ge\; 0.673137630699\ldots \;>\; \frac{420711}{625000},
+\;\ge\;0.6732001170127618\ldots
+\;>\;\frac{1683}{2500}=0.6732,
 $$
 
-where $N(T,2T)$ counts nontrivial zeros with multiplicity and $N_0^s(T,2T)$
-counts simple zeros on the critical line.
+where $N(T,2T)$ counts nontrivial zeros with multiplicity and
+$N_0^s(T,2T)$ counts simple zeros on the critical line.
 
 **[Paper (PDF)](paper/main.pdf)** · [LaTeX source](paper/main.tex) ·
 [Proof outline](docs/proof.md) · [Verifier docs](docs/verifier.md) ·
+[Exact candidate](data/candidate-retuned-p2736.json) ·
 [Provenance](docs/provenance.md)
 
 ## Results
 
-| Result | Bound |
+| Construction | Bound |
 | --- | ---: |
 | Anthropic Theorem D (`anthropics/zeta-23-lean`) | 0.672500703679… |
-| `ainta/zeta-simple-zeros` (7-point stability refinement) | 0.673008527927… |
-| **This repository** | **0.673137630699…** |
+| `ainta/zeta-simple-zeros` | 0.673008527927… |
+| preceding `trmdy/zeta-simple-zeros-673137` design | 0.673137630699… |
+| **this design** | **0.673200117012…** |
 
-Certificate-class ceiling (marked-configuration law in the Lean artifact):
-0.681828687464…
+The bandwidth-one certificate-class obstruction in the Anthropic Lean
+artifact is approximately $0.681828687464$.  Thus this optimization does not
+suggest a route to 100% within the same information class.
 
-## The three new ingredients
+## Ingredients
 
-1. **A re-optimized window.** The Montgomery–Taylor profile
-   $v_*(s)=\cos(\sqrt2 s)$ is replaced by a rational 7-term cosine polynomial
-   (exact coefficients in [`src/zeta_ext/design.py`](src/zeta_ext/design.py)).
-   It gives up $4.4\cdot10^{-5}$ of the prime-side functional $H(v)$ but
-   pushes the overlap kernel's early zeros so that the cheapest
-   near-annihilating gap configurations lengthen by ~10%, raising the
-   certifiable window constant by ~34%.
-2. **A position-weighted seven-point inequality.** With $w=k_v^2$, pressure
-   $1/2300$, and reflection-symmetric rational pair weights whose span
-   capacities all equal 2 exactly:
-   $F(g_1..g_6)\ge 1/200$ for all nonnegative gaps — certified by exhaustive
-   interval subdivision (1,000,984 nodes).
-3. **A sharp square-root tail for the block defect.**
-   $\mathrm{tr}\,\Psi(G)\ge h(E)$ with $h(E)=E$ for $E\le1$ and
-   $h(E)=2\sqrt E-1$ for $E\ge1$ (sharp), replacing the unit cap of the
-   previous argument and letting blocks run to $m=257$ points.
+1. **A re-optimized window.**  The Montgomery–Taylor profile is replaced by
+   an exact rational seven-term cosine polynomial.  Arb certifies
+   $3/4\le v\le1$, monotonicity on $[0,1/2]$, and
+   $H(v)\ge0.6724570414$.
+2. **A retuned position-weighted inequality.**  With pressure $p=1/2736$ and
+   reflection-symmetric rational pair weights whose six span capacities are
+   exactly 2,
+   $$F(g_1,\ldots,g_6)\ge\frac{891}{200000}$$
+   for every nonnegative gap vector.  The exhaustive interval run visits
+   2,168,370 boxes and reaches depth 50.
+3. **A sharp square-root block profile.**  For the Gram defect,
+   $\operatorname{tr}\Psi(G)\ge h(E)$ with $h(E)=E$ for $E\le1$ and
+   $h(E)=2\sqrt E-1$ for $E\ge1$.
+4. **Explicit asymptotic bookkeeping.**  The proof separates blocks whose
+   pressure term already wins from bounded-span blocks where the compact-
+   uniform kernel asymptotic applies, and it records endpoint trimming and
+   shifted-block errors explicitly.
 
-The exact deduction (paper §5) then gives, with $A=\tfrac{251}{200}$,
-$R=2\sqrt A-1$, $\eta=R/A$:
+For $m=272$,
 
 $$
-\frac SN\;\ge\;\frac{257\,H_{\mathrm{cert}}-\eta\,\tfrac{3}{1150}\cdot 256}{257-R}
-= 0.6731376306993446\ldots
+A=\frac{891}{200000}(272-6)=1.18503,
+\qquad R=2\sqrt A-1,
+\qquad \eta=R/A,
+$$
+
+and the final deduction is
+
+$$
+\frac SN\ge
+\frac{272H_{\rm cert}-\eta(1/456)271}{272-R}
+=0.6732001170127618\ldots>0.6732.
 $$
 
 ## Verify it yourself
 
-Python ≥ 3.10. The single dependency (`python-flint`, which ships Arb) is
-pinned exactly so the recorded table hashes reproduce.
+Python 3.10 or newer is required.  The sole dependency is pinned because the
+certificate records hashes of the outward-rounded binary64 tables.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e .
 
-zeta-673137-verify fast              # window bounds, H(v), final arithmetic (~1 min)
-zeta-673137-verify main --workers 8  # main certificate F >= 1/200 (~2-4 min on 8 cores)
-zeta-673137-verify gate              # reproduce ainta's 7-point certificate (correctness gate)
+zeta-673200-verify fast
+zeta-673200-verify main --workers 10
+zeta-673200-verify gate
+zeta-673200-verify legacy-main --workers 10
 python -m unittest discover -s tests -v
 ```
 
-Recorded runs are in [`certificates/`](certificates/).
+Recorded runs are in [`certificates/`](certificates/).  The legacy command
+reproduces the preceding 67.313763% construction; `gate` reproduces the ainta
+seven-point certificate.
 
-## Trust base
+## Trust boundary
 
-- **Imported analytic inputs** (explicit formula, Gabor trace asymptotics for
-  arbitrary admissible windows, tail bounds, Gram-entry asymptotics) come from
-  the Anthropic paper and its Lean artifact, exactly as in
-  `ainta/zeta-simple-zeros`; the stability rank–trace machinery comes from
-  that repository and was independently audited twice (see
-  [docs/provenance.md](docs/provenance.md)).
-- **All new finite claims** are certified by interval arithmetic in this
-  repository. Floating-point optimization was used only for *discovery*; the
-  interval certificates are the decision procedure.
-- The verifier reproduces the previous record's seven-point certificate
-  end-to-end as a correctness gate before certifying anything new.
+- The finite gap inequality, window inequalities, exact capacities, and final
+  arithmetic are checked by this repository.  Floating-point optimization was
+  used only to discover the rational candidate.
+- The verifier uses Arb through pinned `python-flint==0.9.0`, fails closed on
+  unresolved terminal cells, and explicitly outward-rounds every conversion
+  used by the sinc-series tails and binary64 tables.
+- The analytic interface for arbitrary admissible windows comes from the
+  Anthropic paper and generic `AdmWindow` development; the stability
+  refinement and shifted-block argument come from `ainta/zeta-simple-zeros`.
+- Unlike Anthropic's original headline theorems, this strengthened result is
+  not yet end-to-end formalized in Lean.  A Lean `AdmWindow` instance for the
+  new trigonometric profile, the square-root block lemma, and the stability
+  assembly remain to be ported.
 
 ## Status
 
-Research draft produced by a coordinated multi-model session
-(Claude Fable, GPT-5.6 Sol, Grok — see [docs/provenance.md](docs/provenance.md))
-on 2026-08-11. Independent verification and peer review are welcome; the
-natural next step is a Lean port of Lemma 3 (the square-root profile) and the
-deduction.
+Follow-up submitted by **Vivaswat Ojha**, August 11, 2026.  It was developed
+in a ChatGPT Work conversation with OpenAI Codex and builds directly on the
+three credited predecessor projects; the detailed division of labor is in
+[`docs/provenance.md`](docs/provenance.md).  The finite certificate has been
+replayed after verifier hardening, but the theorem claim should be treated as
+a record candidate pending expert review and an end-to-end formalization.
+Project-level citation and any future manuscript authorship are intentionally
+left for discussion with the upstream maintainer.
 
 A second campaign the same day ([docs/campaign-2.md](docs/campaign-2.md))
 proved this bound is near-optimal within its method family (gap-horizon

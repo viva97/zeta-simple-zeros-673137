@@ -1,8 +1,12 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1.1in]{geometry}
+\usepackage[margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A certified 67.32001 percent lower-bound candidate for simple zeros of the Riemann zeta function},
+  pdfauthor={Vivaswat Ojha}
+}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -13,13 +17,16 @@
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\liminfT}{\liminf_{T\to\infty}}
 
-\title{A $67.31376\%$ lower bound for simple zeros of the Riemann zeta
-function on the critical line}
-\author{Claude (Anthropic), GPT-5.6 Sol (OpenAI), Grok (xAI)\thanks{%
-Coordinated multi-model derivation; see Appendix~\ref{app:provenance}.
-Session operator: Tormod Haugland. All numerical claims are certified by the
-accompanying interval-arithmetic verifier; the mathematics should be treated
-as a research draft pending human review.}}
+\title{A certified $67.32001\%$ lower-bound candidate for simple zeros of
+the Riemann zeta function on the critical line}
+\author{Vivaswat Ojha\thanks{This work was developed in a ChatGPT Work
+conversation between the author and OpenAI Codex.  Codex performed the
+numerical search, implementation, interval-certificate construction, and much
+of the initial drafting under the author's direction.  The result builds on
+the $67.31376\%$ construction credited in Appendix~\ref{app:provenance}; full
+AI and upstream provenance is recorded there and in
+\texttt{docs/provenance.md}.  This contributor draft does not presume the
+authorship arrangement of any merged or published version.}}
 \date{August 11, 2026}
 
 \begin{document}
@@ -27,238 +34,302 @@ as a research draft pending human review.}}
 
 \begin{abstract}
 Let $N(T,2T)$ count nontrivial zeros of the Riemann zeta function with
-$T<\gamma\le 2T$ with multiplicity, and $N_0^s(T,2T)$ the simple zeros on the
-critical line. We prove unconditionally
+$T<\gamma\le 2T$, with multiplicity, and let $N_0^s(T,2T)$ count the simple
+zeros on the critical line.  We give machine-certified finite data which,
+through the arbitrary-window Gabor interface of Anthropic and the stability
+refinement of \texttt{ainta/zeta-simple-zeros}, imply
 \[
-\liminfT\ \frac{N_0^s(T,2T)}{N(T,2T)}\ \ge\ 0.673137630699\ldots\ >\
-\frac{420711}{625000},
+\liminfT\frac{N_0^s(T,2T)}{N(T,2T)}
+\ge 0.6732001170127618568\ldots
+>\frac{1683}{2500}.
 \]
-improving the bound $0.673008527927\ldots$ of the
-\texttt{ainta/zeta-simple-zeros} certificate, which in turn extends
-Theorem~D of Anthropic's paper
-\emph{More Than Two Thirds of the Zeros of the Riemann Zeta Function Lie on
-the Critical Line} ($0.672500703679\ldots$).
-Three new ingredients are combined: a re-optimized window profile replacing
-the Montgomery--Taylor kernel; a position-weighted seven-point gap
-inequality certified by exhaustive interval subdivision; and a sharp
-square-root tail profile for the Gram-defect block inequality, which removes
-the unit cap of the previous argument. All finite claims are certified in
-interval arithmetic (Arb) by the accompanying verifier.
+This improves the preceding $0.673137630699\ldots$ construction.  The new
+finite ingredient is a retuned position-weighted seven-point gap inequality,
+proved by exhaustive interval subdivision, combined with the existing
+re-optimized window and sharp square-root Gram-defect profile.  The finite
+inequality, window estimates, span capacities, and final arithmetic are
+certified with Arb.  The new assembly has not been formalized end to end in
+Lean, so the result is presented as a research-draft record candidate pending
+independent mathematical review.
 \end{abstract}
 
-\section{Statement and prior work}
+\section{Statement and proof boundary}
 
-\begin{theorem}\label{thm:main}
-$\displaystyle\liminfT \frac{N_0^s(T,2T)}{N(T,2T)}\ \ge\
-0.6731376306993446\ldots\ >\ \frac{420711}{625000}.$
+\begin{theorem}[certified reduction]\label{thm:main}
+Assume the arbitrary-admissible-window asymptotic interface stated in
+\cite[\S7.1]{Claude2026} and the stability and shifted-block interfaces of
+\cite{Ainta2026}, with their stated uniformity.  Then
+\[
+\liminfT\frac{N_0^s(T,2T)}{N(T,2T)}
+\ge 0.6732001170127618568\ldots
+>\frac{1683}{2500}.
+\]
 \end{theorem}
 
-The proof is an optimization of the framework of
-\cite{Claude2026,Ainta2026}: Weil's explicit formula restricted to a Gabor
-family of windowed test functions produces a real symmetric matrix
-$\widetilde G$ whose zero side splits into a positive-semidefinite part from
-on-line zeros and signature-$(1,1)$ blocks from off-line pairs, while
-Montgomery's first and second moments evaluate $\tr\widetilde G$ and
-$\|\widetilde G\|_F^2$ unconditionally. The rank--trace inequality then
-yields Theorem~D of \cite{Claude2026} with the constant
-$H_0=\tfrac32-\tfrac1{\sqrt2}\cot\tfrac1{\sqrt2}$. The refinement of
-\cite{Ainta2026} keeps a stability defect $\tr\Psi(M)$, where $M$ is the
-Gram matrix of the simple-zero atoms and
-$\Psi(t)=(t-1)^2$ on $[0,2]$, $2t-3$ beyond, and lower-bounds it through a
-certified seven-point inequality for the overlap kernel, reaching
-$0.673008527927\ldots$
+The hypothesis in Theorem~\ref{thm:main} is a proof boundary, not a numerical
+assumption.  The cited works supply those analytic statements; this
+repository certifies every new finite assertion needed to instantiate them.
+Unlike the headline theorems in the Anthropic Lean artifact, however, this
+particular window, the stability refinement, and the square-root assembly
+have not yet been joined in one formal proof.
 
-We import from \cite{Claude2026} (paper and Lean artifact): the explicit
-formula and Gabor trace asymptotics for an arbitrary admissible window
-(\S7.1 there), the tail estimates, and the Gram-entry asymptotic
-$\langle v_\gamma,v_{\gamma'}\rangle=k(x_\gamma-x_{\gamma'})+o(1)$; and from
-\cite{Ainta2026} the stability rank--trace inequality (their~(2.1)--(2.2)),
-the convex-pinching step, and the shifted-block averaging. Independent
-audits of those steps are recorded in the repository
-(\texttt{docs/provenance.md}).
+The framework of \cite{Claude2026,Ainta2026} uses Weil's explicit formula on
+a Gabor family of windowed test functions.  It produces a real symmetric
+matrix $\widetilde G$ whose zero side splits into a positive-semidefinite part
+from on-line zeros and signature-$(1,1)$ blocks from off-line pairs.
+Montgomery's first and second moments evaluate $\tr\widetilde G$ and
+$\|\widetilde G\|_F^2$.  The refinement of \cite{Ainta2026} retains a
+stability defect $\tr\Psi(M)$, where $M$ is the Gram matrix of the simple-zero
+atoms and
+\[
+\Psi(t)=
+\begin{cases}
+(t-1)^2,&0\le t\le2,\\
+2t-3,&t\ge2.
+\end{cases}
+\]
+We import the explicit-formula and trace asymptotics, the tail estimates, and
+the compact-uniform Gram-entry asymptotic from \cite{Claude2026}; from
+\cite{Ainta2026} we import the stability rank--trace inequality,
+convex pinching, and shifted-block averaging.
 
 \section{The window}\label{sec:window}
 
 For an even profile $v\ge0$ on $[-\tfrac12,\tfrac12]$ (the square of the
-paper's taper, $\varphi=\sqrt v$ up to the boundary ramp) define
+taper, before the standard boundary ramp), define
 \[
-c_1(v)=\frac{\bigl(\int v\bigr)^2}{\int v^2+\iint|s-s'|\,v(s)v(s')\,ds\,ds'},
+c_1(v)=\frac{(\int v)^2}
+{\int v^2+\iint|s-s'|v(s)v(s')\,ds\,ds'},
 \qquad H(v)=2-\frac1{c_1(v)},
 \]
 and the normalized overlap kernel
 \[
 k_v(x)=\frac{K_v(x)}{K_v(0)},\qquad
-K_v(x)=\int_{-1/2}^{1/2}v(t)\cos(2\pi x t)\,dt .
+K_v(x)=\int_{-1/2}^{1/2}v(t)\cos(2\pi xt)\,dt.
 \]
-The Montgomery--Taylor profile $v_*(s)=\cos(\sqrt2 s)$ maximizes $H$ alone
-($H(v_*)=H_0$). The defect term below prefers kernels whose small values are
-harder to reach simultaneously; since $H$ is stationary at $v_*$ while the
-defect responds at first order, a small perturbation is profitable.
+The Montgomery--Taylor profile maximizes $H$ alone.  The defect term below
+responds at first order to a profile perturbation while the loss in $H$ is
+second order, creating a small net improvement.
 
-We take $v=\sum_{j=0}^{6}c_j\cos(\omega_j s)$ with
-$\omega=(\sqrt2,2\pi,4\pi,6\pi,8\pi,10\pi,12\pi)$ and exact rational
-coefficients
+We use $v(s)=\sum_{j=0}^{6}c_j\cos(\omega_js)$ with
 \[
-c=\tfrac1{10^9}\,(10^9,\ 3322500,\ -7609135,\ 1190194,\ -731476,\
--1680572,\ 1141360).
+\omega=(\sqrt2,2\pi,4\pi,6\pi,8\pi,10\pi,12\pi)
+\]
+and exact rational coefficients
+\[
+c=\frac1{10^9}
+(10^9,3322500,-7609135,1190194,-731476,-1680572,1141360).
 \]
 
 \begin{proposition}[certified]\label{prop:window}
-On $[-\tfrac12,\tfrac12]$: $\tfrac34\le v\le 1$
-(minimum $0.750213\ldots$ at the endpoints, maximum $0.995633\ldots$), and
+On $[-\tfrac12,\tfrac12]$,
 \[
-H(v)=0.67245704141454\ldots\ \ge\ H_{\mathrm{cert}}:=\frac{672457}{10^6}.
+\frac34\le v\le1,
+\qquad \frac{v'(s)}s<-0.7763\quad(0<s\le\tfrac12),
 \]
+and
+\[
+H(v)=0.6724570414145442887\ldots
+\ge H_{\rm cert}:=\frac{3362285207}{5000000000}.
+\]
+In particular, $v$ is nonincreasing on $[0,\tfrac12]$.
 \end{proposition}
 
 \begin{proof}
-Interval evaluation (Arb, 192-bit): the extrema over an $8192$-cell
-subdivision of $[0,\tfrac12]$, and the closed forms
-$\int v=\sum_jc_j\,\mathrm{sinc}(\omega_j/2)$,
-$\int\cos(as)\cos(bs)\,ds=\tfrac12[\mathrm{sinc}\tfrac{a-b}2+
-\mathrm{sinc}\tfrac{a+b}2]$, and
+Arb interval evaluation on an $8192$-cell subdivision proves the range and
+monotonicity bounds.  At the removable zero,
 \[
-\iint|s-t|\cos(as)\cos(bt)\,ds\,dt=
-\Bigl[\frac{\sin(a/2)}a+\frac{2\cos(a/2)}{a^2}\Bigr]\mathrm{sinc}\frac b2
--\frac2{a^2}\int\cos(as)\cos(bs)\,ds,
+\frac{v'(s)}s=-\sum_jc_j\omega_j^2\operatorname{sinc}(\omega_js),
+\qquad \operatorname{sinc}(z)=\frac{\sin z}{z}.
 \]
-with $\mathrm{sinc}(z)=\sin(z)/z$. Certificate:
+The functional is evaluated from the closed forms
+\[
+\int v=\sum_jc_j\operatorname{sinc}(\omega_j/2),
+\quad
+\int\cos(as)\cos(bs)\,ds=\frac12\left[
+\operatorname{sinc}\frac{a-b}{2}+\operatorname{sinc}\frac{a+b}{2}
+\right],
+\]
+and the corresponding exact expression for
+$\iint|s-t|\cos(as)\cos(bt)\,ds\,dt$.  The recorded Arb enclosure is
 \texttt{certificates/fast-parts.txt}.
 \end{proof}
 
-Since $\tfrac34\le v\le1$ and $v$ is a trigonometric polynomial, the taper
-$\varphi=\sqrt v$ (with the fixed boundary ramp of \cite{Claude2026},
-\S2.2) satisfies all hypotheses of \cite{Claude2026}~\S7.1:
-$0\le\varphi\le1$, $\|\varphi'\|_1,\|(\varphi^2)'\|_1\le2$ (total variation
-of $v$ and $\sqrt v$ is $O(1)$ and far below $2$), and the $C^2$ norms enter
-only through the listed error terms. Consequently the trace asymptotics
-$\tr\widetilde G=N(1+o(1))$,
-$\|\widetilde G\|_F^2=(1/c_1(v)+o(1))N$ and the Gram-entry asymptotic with
-kernel $k_v$ hold verbatim, and the stability argument of \cite{Ainta2026}
-gives, with $S=N_0^s(T,2T)$, $N=N(T,2T)$,
+Because $v$ is positive and nonincreasing, $\sqrt v$ followed by the fixed
+outward-monotone boundary ramp of \cite[\S2.2]{Claude2026} has total variation
+at most $2$; the same holds for its square.  Positivity $v\ge3/4$, the finite
+trigonometric expansion, and the fixed ramp give the required first- and
+second-derivative bounds with a profile-dependent constant.  The fourth
+moment condition also holds eventually: away from the $O(1)$ ramp,
+$\int v^2\ge9/16>1/2$.  Thus the cited arbitrary-window interface gives, for
+$S=N_0^s(T,2T)$ and $N=N(T,2T)$,
 \begin{equation}\label{eq:interface}
-S\ \ge\ H(v)\,N+\tr\Psi(M)-o(N).
+S\ge H(v)N+\tr\Psi(M)-o(N).
 \end{equation}
+Writing an explicit Lean \texttt{AdmWindow} instance remains future work.
 
 \section{A sharp square-root tail for the block defect}
 
-Write $w=k_v^2$. For a block $G\succeq0$ (a principal submatrix of $M$) set
-$E=2\sum_{i<j}|G_{ij}|^2$ and $\Delta=\tr\Psi(G)$.
+Write $w=k_v^2$.  For a positive-semidefinite block $G$ set
+\[
+E=2\sum_{i<j}|G_{ij}|^2,
+\qquad \Delta=\tr\Psi(G).
+\]
 
 \begin{lemma}\label{lem:sqrt}
-$\Delta\ \ge\ h(E)$ where $h(E)=E$ for $0\le E\le1$ and $h(E)=2\sqrt E-1$
-for $E\ge1$. The profile $h$ is sharp.
+$\Delta\ge h(E)$, where
+\[
+h(E)=
+\begin{cases}
+E,&0\le E\le1,\\
+2\sqrt E-1,&E\ge1.
+\end{cases}
+\]
+The profile is sharp.
 \end{lemma}
 
 \begin{proof}
-Use $\Psi(t)=(t-1)^2-(t-2)_+^2$. With eigenvalues $\lambda_i\ge0$ and
-$X=\sum_i(\lambda_i-2)_+^2$,
+Use $\Psi(t)=(t-1)^2-(t-2)_+^2$.  For the eigenvalues $\lambda_i\ge0$ put
+$X=\sum_i(\lambda_i-2)_+^2$.  Then
 \[
-E\le\sum_i(\lambda_i-1)^2=\Delta+X
+E\le\sum_i(\lambda_i-1)^2=\Delta+X.
 \]
-(the first inequality because $\|G-I\|_F^2=E+\sum_i(G_{ii}-1)^2$). If $X=0$
-then $\Delta\ge E$. If $X>0$, each $\lambda_i>2$ contributes
-$1+2z_i$ to $\Delta$ with $z_i=(\lambda_i-2)_+$, so
-$\sum_iz_i\le(\Delta-1)/2$ and
-$X\le(\sum_iz_i)^2\le(\Delta-1)^2/4$; hence $E\le(\Delta+1)^2/4$, i.e.\
-$\Delta\ge2\sqrt E-1$, and moreover $\Delta\ge1\ge E$ whenever $E\le 1$.
-Sharpness: one eigenvalue $a>2$ and $n-1$ eigenvalues $(n-a)/(n-1)$,
-conjugated to constant diagonal; as $n\to\infty$ the off-diagonal energy
-tends to $(a-1)^2$ and the defect to $2a-3$.
+If $X=0$, then $\Delta\ge E$.  If $X>0$, each $\lambda_i>2$ contributes
+$1+2z_i$ to $\Delta$, where $z_i=(\lambda_i-2)_+$.  Consequently
+$\sum_i z_i\le(\Delta-1)/2$ and
+$X\le(\sum_i z_i)^2\le(\Delta-1)^2/4$.  Thus
+$E\le(\Delta+1)^2/4$, so $\Delta\ge2\sqrt E-1$; moreover
+$\Delta\ge1\ge E$ when $E\le1$.  Sharpness follows from one eigenvalue
+$a>2$ and $n-1$ equal eigenvalues $(n-a)/(n-1)$, conjugated to constant
+diagonal, and then letting $n\to\infty$.
 \end{proof}
 
-Since $h$ is concave, increasing, with $h(0)=0$, the chord bound
-$h(E)\ge\frac{h(A)}A\,E$ holds on $[0,A]$ for any $A>0$. This replaces the
-cap $\min(1,E)$ of \cite{Ainta2026} and lets blocks run past $A=1$.
+Since $h$ is increasing and concave with $h(0)=0$, for every $A>0$ and
+$\eta=h(A)/A$,
+\begin{equation}\label{eq:chord}
+h(E)\ge\eta\min(E,A).
+\end{equation}
 
 \section{The certified seven-point inequality}\label{sec:certificate}
 
-For gaps $g_1,\dots,g_6\ge0$ between seven consecutive simple zeros put
-$y_j=g_1+\dots+g_j$ and
+For gaps $g_1,\ldots,g_6\ge0$ between seven consecutive simple zeros put
+$y_0=0$ and $y_j=g_1+\cdots+g_j$.  Define
 \begin{equation}\label{eq:F}
-F(g)=\frac1{2300}\sum_{i=1}^{6}g_i+
-\sum_{0\le i<j\le6}a_{ij}\,w(y_j-y_i),
+F(g)=\frac1{2736}\sum_{i=1}^{6}g_i
++\sum_{0\le i<j\le6}a_{ij}w(y_j-y_i).
 \end{equation}
-with the exact rational weights $a_{ij}$ of
-\texttt{data/candidate-weighted-p1.json} (denominator $10^6$; reflection
-symmetric, $a_{ij}=a_{6-j,6-i}$). For every span $r$,
+The exact numerators $10^6a_{ij}$ are
+\[
+\setlength{\arraycolsep}{10pt}
+\begin{array}{c|rrrrrr}
+i\backslash j&1&2&3&4&5&6\\ \hline
+0&236484&535224&969656&1000000&1000000&2000000\\
+1&&381281&464776&30344&0&1000000\\
+2&&&382235&0&30344&1000000\\
+3&&&&382235&464776&969656\\
+4&&&&&381281&535224\\
+5&&&&&&236484
+\end{array}
+\]
+and are reflection symmetric.  Direct rational summation gives, for every
+span $1\le r\le6$,
 \begin{equation}\label{eq:capacity}
-\sum_{i=0}^{6-r}a_{i,i+r}\ =\ 2 .
+\sum_{i=0}^{6-r}a_{i,i+r}=2.
 \end{equation}
 
 \begin{proposition}[certified]\label{prop:F}
-$F(g)\ \ge\ \dfrac1{200}$ for all $g\in[0,\infty)^6$.
+For every $g\in[0,\infty)^6$,
+\[
+F(g)\ge\frac{891}{200000}=0.004455.
+\]
 \end{proposition}
 
 \begin{proof}
-Exhaustive interval subdivision (grid $1/4000$, Arb 128-bit tables,
-outward-rounded binary64 combination, pressure/interval/convex-tangent
-pruning): $1{,}000{,}984$ nodes, all certified. The kernel $K_v$ is
-evaluated through its entire sinc form; near the removable singularities of
-the derivative formulas at integer $x$ the verifier switches to a rigorous
-alternating-series evaluation of $\mathrm{sinc},\mathrm{sinc}',
-\mathrm{sinc}''$ with explicit tail bounds. Certificate:
-\texttt{certificates/weighted-p1-grid4000.txt}. (The observed floating-point
-minimum of $F$ is $0.0050910\ldots$, a $1.8\%$ margin; minimizers were
-cross-validated by exhaustive enumeration of pressure-feasible kernel-zero
-tuples.)
+An exhaustive interval subdivision with grid $1/4000$ visited
+$2{,}168{,}370$ boxes and certified every one, reaching maximum depth $50$.
+Arb constructs the kernel and derivative tables; all conversions to binary64
+are rounded outward.  The branch-and-bound proof uses pressure, direct
+interval, and convex-tangent lower bounds.  Near removable singularities in
+the sinc derivatives, it switches to exact-sign rational branch tests and
+alternating series with explicit tail bounds.  The complete transcript and
+table hashes are in
+\texttt{certificates/retuned-p2736-grid4000.txt}.  The observed floating-point
+minimum $0.0044623605595\ldots$ is used only as a discovery diagnostic; it is
+about $0.16\%$ above the certified target.
 \end{proof}
 
-\section{Deduction of the theorem}
+\section{Deduction of Theorem~\ref{thm:main}}
 
-Fix $q=6$, $s=7$, $m=257$, $\varepsilon=\tfrac1{200}$, $p=\tfrac1{2300}$,
-$B_p=qp=\tfrac3{1150}$.
-
-\emph{Step 1 (window sum).} Consider any block $B$ of $m$ consecutive simple
-zeros with normalized gaps and pair distances $y_j-y_i$, and sum
-\eqref{eq:F} over its $m-q$ consecutive seven-point windows. A pair spanning
-$r$ gaps lies in at most $s-r$ windows, and by \eqref{eq:capacity} its total
-weight is at most~$2$; each gap lies in at most $q$ windows. Hence with
-$E_B=2\sum_{i<j}w(y_j-y_i)$,
+Set
 \[
-E_B+B_p\,\mathrm{span}(B)\ \ge\ A:=\varepsilon\,(m-q)=\frac{251}{200}.
+q=6,\quad m=272,\quad \varepsilon=\frac{891}{200000},\quad
+p=\frac1{2736},\quad B_p=qp=\frac1{456}.
 \]
 
-\emph{Step 2 (block defect).} By the Gram asymptotic, $2\sum_{i<j}|G_{ij}|^2
-=E_B-o(1)$ for the corresponding principal block $G_B$ of $M$. By
-Lemma~\ref{lem:sqrt} and the chord bound with $R=h(A)=2\sqrt A-1$,
-$\eta=R/A<1$:
-\[
-\tr\Psi(G_B)+\eta B_p\,\mathrm{span}(B)\ \ge\ R-o(1).
-\]
+\emph{Step 1 (window sum).}
+For a block $B$ of $m$ consecutive simple zeros, sum \eqref{eq:F} over its
+$m-q$ consecutive seven-point windows.  A pair spanning $r$ gaps receives
+total weight at most $2$ by \eqref{eq:capacity}, and each gap appears in at
+most $q$ windows.  With $E_B=2\sum_{i<j}w(y_j-y_i)$ and
+$A:=\varepsilon(m-q)=1.18503$, this gives
+\begin{equation}\label{eq:block-energy}
+E_B+B_p\operatorname{span}(B)\ge A.
+\end{equation}
 
-\emph{Step 3 (averaging).} $\Psi$ is convex and nonnegative, so spectral
-pinching gives $\tr\Psi(M)\ge\sum_B\tr\Psi(G_B)$ over disjoint blocks.
-Averaging over the $m$ shifted block partitions of the $S$ simple zeros,
-each interior gap is charged in at most $m-1$ of the $m$ shifts and the
-total normalized span is $N+o(N)$:
+\emph{Step 2 (bounded-span case split).}
+Put
 \[
-\tr\Psi(M)\ \ge\ \frac Rm\,S-\eta B_p\,\frac{m-1}m\,N-o(N).
+R=h(A)=2\sqrt A-1=1.177181664446\ldots,
+\qquad \eta=\frac RA=0.993377099690\ldots.
 \]
+If $B_p\operatorname{span}(B)\ge A$, then
+$\eta B_p\operatorname{span}(B)\ge R$, so the pressure term alone wins.
+Otherwise
+$\operatorname{span}(B)<A/B_p$, a fixed constant.  The compact-uniform
+Gram-kernel asymptotic therefore applies simultaneously to all pairs in the
+fixed-size block, and the Gram off-diagonal energy equals $E_B-o(1)$
+uniformly.  Equations \eqref{eq:chord} and \eqref{eq:block-energy} then yield
+\begin{equation}\label{eq:block-defect}
+\tr\Psi(G_B)+\eta B_p\operatorname{span}(B)\ge R-o(1).
+\end{equation}
+Indeed, if $E_B\ge A$ the defect supplies $R-o(1)$; otherwise the two terms
+supply at least $\eta(E_B+B_p\operatorname{span}(B))-o(1)$.
 
-\emph{Step 4 (assembly).} Insert into \eqref{eq:interface} with
-$H(v)\ge H_{\mathrm{cert}}$ and rearrange:
+\emph{Step 3 (averaging).}
+Remove the standard endpoint strips of normalized width $L^2$ in the
+mesoscopic notation of \cite{Ainta2026}; their contribution is $o(N)$.
+Convex spectral pinching gives
+$\tr\Psi(M)\ge\sum_B\tr\Psi(G_B)$ for disjoint blocks.  Average
+\eqref{eq:block-defect} over the $m$ shifted block partitions.  Every
+interior gap is charged in at most $m-1$ offsets, the total normalized span
+is $N+o(N)$, and leftover endpoint blocks contain only $O(m)$ points per
+offset.  Therefore
+\begin{equation}\label{eq:average}
+\tr\Psi(M)\ge
+\frac RmS-\eta B_p\frac{m-1}{m}N-o(N).
+\end{equation}
+
+\emph{Step 4 (assembly).}
+Insert \eqref{eq:average} into \eqref{eq:interface}, use
+$H(v)\ge H_{\rm cert}$, and rearrange:
 \[
-\frac SN\ \ge\ \frac{m\,H_{\mathrm{cert}}-\eta B_p(m-1)}{m-R}-o(1)
-\ =\ 0.6731376306993446\ldots\ \ge\ \frac{420711}{625000}.
+\frac SN\ge
+\frac{272H_{\rm cert}-\eta(1/456)271}{272-R}-o(1)
+=0.6732001170127618568\ldots
+>\frac{1683}{2500}.
 \]
-Here $A=\tfrac{251}{200}$, $R=2\sqrt{251/200}-1=1.24053565\ldots$; the final
-enclosure is certified to width $10^{-22}$
-(\texttt{certificates/fast-parts.txt}). With the unit cap ($\eta=1$, $R=A\le1$)
-and the parameters of \cite{Ainta2026} the same formula reproduces their
-$0.673008527927\ldots$ exactly, which is the correctness gate for the
-deduction; the verifier likewise reproduces their seven-point interval
-certificate. \qed
+The final Arb enclosure has width below $10^{-50}$ and is recorded in
+\texttt{certificates/fast-parts.txt}.  Replacing the data by the preceding
+$67.313763\%$ design reproduces its value, while the separate gate reproduces
+the \cite{Ainta2026} seven-point certificate.
 
 \begin{remark}
-The ceiling for certificates reading only bandwidth-one data is
-$p_{256}=0.68182868746\ldots$, attained by a marked $\{1,2\}$-configuration
-law recorded in the Lean artifact of \cite{Claude2026}
-(\texttt{PairCeiling/LawN256}); the present method sits at the start of that
-gap, and the pair-energy route it uses saturates near $0.6752$. Routes
-toward $0.675$--$0.678$ (multiplicity-weighted Schur defects with an
-off-line pair bridge; an infinite-volume marked-process dual) are discussed
-in the repository notes.
+This optimization does not offer a route to $100\%$.  The obstruction for
+certificates using only the bandwidth-one data in the Anthropic Lean artifact
+is $0.68182868746\ldots$, while the subsequent Campaign~2 analysis gives the
+narrower pure pair-energy class a ceiling near $0.674826$.  A $100\%$ liminf
+result would require qualitatively stronger information; even then it would
+establish a density-one statement, not rule out every exceptional zero.
 \end{remark}
 
 \appendix
@@ -270,46 +341,61 @@ in the repository notes.
 \toprule
 Claim & Method & Record \\
 \midrule
-$\tfrac34\le v\le1$ & 8192-cell interval eval & \texttt{fast-parts.txt} \\
-$H(v)\ge672457/10^6$ & closed forms in Arb & \texttt{fast-parts.txt} \\
-$F\ge1/200$ & $1{,}000{,}984$-node subdivision & \texttt{weighted-p1-grid4000.txt} \\
-final arithmetic & Arb, 192-bit & \texttt{fast-parts.txt} \\
-gate: ainta 7-point & re-verified, $707{,}797$ nodes & \texttt{gate-repro-seven.txt} \\
+$3/4\le v\le1$ and monotonicity & 8192-cell Arb evaluation
+  & \texttt{fast-parts.txt} \\
+$H(v)\ge3362285207/(5\cdot10^9)$ & closed forms in Arb
+  & \texttt{fast-parts.txt} \\
+$F\ge891/200000$ & $2{,}168{,}370$-box subdivision
+  & \texttt{retuned-p2736-grid4000.txt} \\
+final arithmetic & Arb, 256-bit & \texttt{fast-parts.txt} \\
+gate: ainta seven-point & $707{,}797$ boxes
+  & \texttt{gate-repro-seven.txt} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Reproduction: \texttt{pip install -e .}\ then
-\texttt{zeta-673137-verify all} (about two minutes on ten cores for the main
-certificate). The dependency \texttt{python-flint} is pinned exactly to make
-the recorded table hashes reproducible.
+Reproduction requires Python 3.10 or newer.  After
+\texttt{pip install -e .}, run
+\[
+\texttt{zeta-673200-verify all}.
+\]
+The dependency \texttt{python-flint==0.9.0} is pinned, and the main
+certificate records hashes of its outward-rounded tables.  The verifier
+fails closed if any terminal grid cell remains unresolved.
 
 \section{Provenance}\label{app:provenance}
 
-This result was found on 2026-08-11 in a single coordinated session driven
-by Claude Fable (Anthropic) orchestrating specialized agents:
-GPT-5.6 Sol (certificate design, adversarial audit, structural analysis),
-Claude Fable (variational/kernel lane), and Grok (landscape numerics).
-The kernel-perturbation lever came from the variational lane; its original
-target was \emph{falsified} by the design lane's exhaustive zero-tuple
-enumeration and corrected to the certified design above --- the interval
-certificates are the decision procedure, and floating-point exploration
-played no role in the proof. The soundness of the imported stability
-argument \cite{Ainta2026} was audited independently twice, and the
-square-root profile and deduction were re-derived by hand by the
-orchestrator. Full lane reports are in the workspace directories referenced
-by \texttt{docs/provenance.md}.
+This repository revision starts from commit \texttt{e0a2266} of
+\cite{Trmdy2026}.  That work supplied the perturbed window, square-root
+profile, generalized verifier, and the preceding $67.313763\%$ design; its
+multi-model contribution record is preserved in \texttt{docs/provenance.md}.
+The present follow-up was initiated and directed by Vivaswat Ojha in a
+ChatGPT Work conversation with OpenAI Codex.  It keeps the window fixed and
+retunes the pressure, exact pair weights, and block length.  Codex carried out
+the numerical search, implementation, certificate construction, verifier
+hardening, and much of the initial drafting; Ojha is the human author and
+takes responsibility for submitting this contributor draft.  The upstream
+maintainer is invited to determine how any merged or published version should
+be organized and attributed, without disturbing this contribution record.
+The revision also makes the bounded-span case split and endpoint bookkeeping explicit.
+Numerical optimization was used only to discover a rational candidate.  The
+exhaustive interval certificate is the decision procedure.
 
 \begin{thebibliography}{9}
-\bibitem{Claude2026} Claude,
+\bibitem{Claude2026} Anthropic,
 \emph{More than two thirds of the zeros of the Riemann zeta function lie on
-the critical line}, August 2026. Paper and Lean~4 artifact
-(\texttt{anthropics/zeta-23-lean}).
+the critical line}, August 2026.  Paper and Lean~4 artifact,
+\url{https://github.com/anthropics/zeta-23-lean}.
 \bibitem{Ainta2026} \texttt{ainta/zeta-simple-zeros},
 \emph{A 67.30085\% lower bound for simple zeros of the Riemann zeta
-function}, 2026. Research draft generated by GPT-5.6 Sol.
+function}, 2026.  Research repository,
+\url{https://github.com/ainta/zeta-simple-zeros}.
+\bibitem{Trmdy2026} \texttt{trmdy/zeta-simple-zeros-673137},
+\emph{A 67.31376\% lower-bound candidate for simple zeros of the Riemann
+zeta function}, 2026.  Research repository,
+\url{https://github.com/trmdy/zeta-simple-zeros-673137}.
 \bibitem{Mon75} H.~L.~Montgomery, \emph{The pair correlation of zeros of the
-zeta function}, 1973; H.~L.~Montgomery and R.~C.~Taylor, 1975.
+zeta function}, 1973; H.~L.~Montgomery and R.~M.~Taylor, 1975.
 \bibitem{BGSTB24} S.~A.~C.~Baluyot, D.~A.~Goldston, A.~I.~Suriajaya,
 C.~L.~Turnage-Butterbaugh, \emph{An unconditional Montgomery theorem for
 pair correlation of zeros of the Riemann zeta-function}, Acta Arith.\ 214

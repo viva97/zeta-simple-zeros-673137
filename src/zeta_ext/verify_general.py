@@ -129,9 +129,9 @@ def cutoff_cell_count(spec: CertificateSpec) -> int:
     """Cells after which pressure alone certifies the target."""
 
     cutoff_units = spec.target / spec.pressure
-    return int(
-        math.ceil(_up(int(cutoff_units.p) / int(cutoff_units.q)) * spec.grid)
-    ) + 1
+    numerator = int(cutoff_units.p) * spec.grid
+    denominator = int(cutoff_units.q)
+    return (numerator + denominator - 1) // denominator + 1
 
 
 def build_tables(spec: CertificateSpec) -> Tuple[List[float], List[float]]:

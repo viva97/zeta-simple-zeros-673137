@@ -8,7 +8,7 @@ proof is (i) the interval certificates over these exact rationals, and
 
 from __future__ import annotations
 
-from flint import fmpq
+from flint import arb, fmpq
 
 from .kernel import KernelSpec
 from .verify_general import CertificateSpec
@@ -34,45 +34,48 @@ KERNEL = KernelSpec(
 # (0 <= i < j <= 6).  Every span capacity sum_i a_{i,i+r} equals 2 exactly.
 WEIGHT_DENOMINATOR = 10**6
 WEIGHT_NUMERATORS = {
-    (0, 1): 239_252,
-    (0, 2): 528_172,
-    (0, 3): 965_879,
+    (0, 1): 236_484,
+    (0, 2): 535_224,
+    (0, 3): 969_656,
     (0, 4): 1_000_000,
     (0, 5): 1_000_000,
     (0, 6): 2_000_000,
-    (1, 2): 381_335,
-    (1, 3): 465_776,
-    (1, 4): 34_121,
+    (1, 2): 381_281,
+    (1, 3): 464_776,
+    (1, 4): 30_344,
     (1, 5): 0,
     (1, 6): 1_000_000,
-    (2, 3): 379_413,
-    (2, 4): 12_104,
-    (2, 5): 34_121,
+    (2, 3): 382_235,
+    (2, 4): 0,
+    (2, 5): 30_344,
     (2, 6): 1_000_000,
-    (3, 4): 379_413,
-    (3, 5): 465_776,
-    (3, 6): 965_879,
-    (4, 5): 381_335,
-    (4, 6): 528_172,
-    (5, 6): 239_252,
+    (3, 4): 382_235,
+    (3, 5): 464_776,
+    (3, 6): 969_656,
+    (4, 5): 381_281,
+    (4, 6): 535_224,
+    (5, 6): 236_484,
 }
 
-PRESSURE = fmpq(1, 2300)
-TARGET = fmpq(1, 200)
+PRESSURE = fmpq(1, 2736)
+TARGET = fmpq(891, 200_000)
 
 # Deduction constants.
-BLOCK_LENGTH = 257                     # m
-H_CERT = fmpq(672_457, 1_000_000)      # certified lower bound for H(v)
-WINDOW_MIN = fmpq(3, 4)                # certified lower bound for v
-FINAL_BOUND_RATIONAL = fmpq(420_711, 625_000)  # certified <= final bound
+BLOCK_LENGTH = 272
+H_CERT = fmpq(3_362_285_207, 5_000_000_000)
+WINDOW_MIN = fmpq(3, 4)
+FINAL_BOUND_RATIONAL = fmpq(1683, 2500)
 
 # Prior records.
 AINTA_BOUND = "0.673008527927..."
 ANTHROPIC_H0 = "0.672500703679..."
+PREVIOUS_BOUND = "0.673137630699..."
 
 
-def certificate_spec(grid: int = 4000) -> CertificateSpec:
-    """The main finite inequality F >= 1/200 as a CertificateSpec."""
+def certificate_spec(
+    grid: int = 4000, use_tangent: bool = True
+) -> CertificateSpec:
+    """The main finite inequality F >= 891/200000."""
 
     weights = {
         key: fmpq(value, WEIGHT_DENOMINATOR)
@@ -86,4 +89,19 @@ def certificate_spec(grid: int = 4000) -> CertificateSpec:
         target=TARGET,
         weights=weights,
         grid=grid,
+        use_tangent=use_tangent,
     )
+
+
+def final_bound() -> tuple[arb, arb, arb, arb]:
+    """Return Arb enclosures of ``(bound, A, R, eta)``."""
+
+    m = BLOCK_LENGTH
+    a_value = arb(TARGET) * (m - 6)
+    r_value = 2 * a_value.sqrt() - 1
+    eta = r_value / a_value
+    b_pressure = 6 * arb(PRESSURE)
+    bound = (
+        m * arb(H_CERT) - eta * b_pressure * (m - 1)
+    ) / (m - r_value)
+    return bound, a_value, r_value, eta

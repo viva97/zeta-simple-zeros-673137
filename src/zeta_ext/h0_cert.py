@@ -89,6 +89,39 @@ def window_min_enclosure(spec: KernelSpec, subdivisions: int = 4096) -> arb:
     return arb(best)
 
 
+def window_monotone_factor_upper(
+    spec: KernelSpec, subdivisions: int = 4096
+) -> arb:
+    """Rigorous upper bound for ``v'(s) / s`` on ``0 < s <= 1/2``.
+
+    Writing ``sinc(z) = sin(z) / z`` removes the zero at the origin:
+
+        v'(s) / s = -sum_j c_j omega_j^2 sinc(omega_j s).
+
+    A nonpositive result proves that the even window is nonincreasing on
+    ``[0, 1/2]``.  This supplies the bounded-variation hypothesis used by
+    the arbitrary-window analytic interface (and also applies at ``s=0``
+    by continuity).
+    """
+
+    omegas = _omegas(spec)
+    coeffs = [arb(c) for c in spec.coeffs]
+    worst: arb | None = None
+    for index in range(subdivisions):
+        cell = arb(
+            fmpq(2 * index + 1, 4 * subdivisions),
+            fmpq(1, 4 * subdivisions),
+        )
+        factor = arb(0)
+        for coefficient, omega in zip(coeffs, omegas):
+            factor -= coefficient * omega * omega * _sinc(omega * cell)
+        upper = factor.upper()
+        if worst is None or upper > worst:
+            worst = upper
+    assert worst is not None
+    return arb(worst)
+
+
 if __name__ == "__main__":
     from .kernel import MT_SPEC
 

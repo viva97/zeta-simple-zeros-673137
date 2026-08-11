@@ -2,22 +2,26 @@
 
 ## What is proved by machine
 
-1. `zeta-673137-verify fast`
+1. `zeta-673200-verify fast`
    - min/max of the window v on [−1/2,1/2] via 8192-cell interval evaluation
-     (Arb, 192-bit): 3/4 ≤ v ≤ 1.
-   - H(v) ≥ 672457/10⁶ via closed forms (all reducible to sinc = sin z / z at
+     (Arb, 256-bit): 3/4 ≤ v ≤ 1; the removable-zero expression for v′/s
+     also proves that v is nonincreasing on [0,1/2].
+   - H(v) ≥ 3362285207/(5·10⁹) via closed forms (all reducible to sinc = sin z / z at
      exact arguments; see `zeta_ext/h0_cert.py` docstring for the derivation
      of the |s−t| double integral).
-   - The final deduction arithmetic (A, R = 2√A−1, η, bound ≥ 420711/625000)
-     in 192-bit ball arithmetic.
-2. `zeta-673137-verify main`
-   - The 6-gap inequality F ≥ 1/200 (paper §4) for ALL nonnegative gaps, by
-     exhaustive subdivision. Recorded run: 1,000,984 nodes, grid 1/4000.
-3. `zeta-673137-verify gate`
-   - Reproduces the previous record's 7-point certificate
+   - The final deduction arithmetic (A, R = 2√A−1, η, bound > 1683/2500)
+     in 256-bit ball arithmetic.
+2. `zeta-673200-verify main`
+   - The 6-gap inequality F ≥ 891/200000 (paper §4) for ALL nonnegative gaps,
+     by exhaustive subdivision. Recorded run: 2,168,370 nodes, grid 1/4000,
+     maximum depth 50.
+3. `zeta-673200-verify gate`
+   - Reproduces the ainta 7-point certificate
      (`ainta/zeta-simple-zeros`, F₆ ≥ 19/5000) with this code base:
      707,797 nodes, verified. This is the correctness gate: same search
      structure, tables built through an independent evaluation path.
+4. `zeta-673200-verify legacy-main`
+   - Reproduces the preceding 67.313763% position-weighted construction.
 
 ## Enclosure strategy
 
@@ -28,6 +32,8 @@
   intersected with the closed forms away from z = 0. This handles the
   removable singularities of the derivative formulas at integer x (absent
   for the Montgomery–Taylor kernel, present for the perturbed window).
+  Every Arb-to-binary64 tail radius is rounded upward explicitly; disjoint
+  independent enclosures raise an error rather than silently falling back.
 - Tables: per-cell rigorous lower bounds for w = (K/K(0))² and for w″ on the
   grid, combined by an O(1) sparse-table range-minimum structure.
   All floating-point combination steps are outward-rounded binary64
@@ -61,12 +67,14 @@ the previous record's repository left its dependency unpinned, which is why
 its committed auxiliary hash drifts under 0.9.0 (its certificate still
 verifies; the drift is packaging, not mathematics — we pin to avoid this).
 
-## Hardening re-verification (no tangent pruning)
+## Legacy hardening re-verification (no tangent pruning)
 
 `certificates/weighted-p1-grid4000-no-tangent.txt` records a second,
-independent certification of F ≥ 1/200 with the convex-tangent pruner
+independent certification of the preceding design's F ≥ 1/200 with the convex-tangent pruner
 disabled (`use_tangent=False`): 40,511,110 nodes of pure interval
 subdivision. In this mode the proof uses only the per-cell lower-bound
 tables for w, a code path fully exercised by the correctness gate; an error
 in the derivative enclosures could then only cause a false *failure*. Both
-runs share identical table hashes.
+legacy runs share identical table hashes. The tighter F ≥ 891/200000 result
+has been replayed after rounding hardening and produced identical search
+statistics and table hashes, but does not yet have a tangent-free replay.

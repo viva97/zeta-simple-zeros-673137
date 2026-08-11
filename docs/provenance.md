@@ -1,5 +1,43 @@
 # Provenance
 
+This document separates the original 67.313763% construction from the later
+67.3200117% retuning. Floating-point exploration was used for discovery in
+both stages; only the exact rational data and interval certificates are
+load-bearing.
+
+## Follow-up retuning to 67.3200117%
+
+Starting from upstream commit `e0a2266` of
+`trmdy/zeta-simple-zeros-673137`, a user-directed OpenAI Codex session on
+2026-08-11 kept the seven-term window fixed and searched the pressure and
+position-weight space. It found the exact design now in
+`data/candidate-retuned-p2736.json`:
+
+- pressure `1/2736`, target `891/200000`, and all six span capacities exactly
+  2;
+- block length 272 and tightened certified window baseline
+  `3362285207/5000000000`;
+- final Arb lower bound `0.6732001170127618568... > 1683/2500`.
+
+The same session hardened the verifier's Arb-to-binary64 tail rounding,
+exact removable-zero branches, enclosure intersection behavior, and exact
+pressure cutoff arithmetic. The final grid-4000 certificate was replayed
+after those changes and reproduced the same 2,168,370 search nodes and table
+hashes. It also made explicit two proof-boundary details in the write-up: the
+pressure-versus-bounded-span case split needed for uniform Gram asymptotics,
+and the endpoint/leftover-block bookkeeping in shifted averaging.
+
+Vivaswat Ojha initiated and directed this follow-up and submitted the research
+draft. OpenAI Codex performed the numerical search,
+implementation, certificate construction, verifier hardening, and much of the
+initial drafting in a ChatGPT Work conversation. The upstream construction
+and its contributors remain separately credited below. This follow-up is a
+rigorously certified finite extension, not an end-to-end Lean theorem. This
+record documents contribution provenance without presuming the project-level
+citation or authorship arrangement for any merged or published version.
+
+## Original 67.313763% construction
+
 This result was produced on 2026-08-11 in a single coordinated session:
 Claude Fable (Anthropic) as orchestrator, dispatching specialized agents over
 the Honeybee agent control plane, in response to Tormod Haugland's request to
@@ -27,7 +65,7 @@ improve the bound of `ainta/zeta-simple-zeros`.
   curated enumeration can miss configurations — one candidate target was
   falsified this way. The interval certificates are the only decision
   procedure trusted here.
-- The verifier reproduces the previous record's certificate end-to-end
+- The original verifier reproduces the then-previous record's certificate end-to-end
   (same node-level search, independent enclosure path) before certifying
   anything new.
 - The imported analytic inputs are exactly those of the Anthropic paper and
@@ -38,4 +76,5 @@ improve the bound of `ainta/zeta-simple-zeros`.
 - Anthropic research article: https://www.anthropic.com/research/riemann-zeta
 - Anthropic paper: https://www-cdn.anthropic.com/564f962e60643842f5fcb4a17c9dbc8f608f1c37.pdf
 - Lean 4 artifact: https://github.com/anthropics/zeta-23-lean
-- Previous record: https://github.com/ainta/zeta-simple-zeros
+- Ainta record: https://github.com/ainta/zeta-simple-zeros
+- Preceding 67.313763% repository: https://github.com/trmdy/zeta-simple-zeros-673137

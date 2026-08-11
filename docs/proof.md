@@ -23,9 +23,10 @@ provenance).
 v = Σ cⱼ cos(ωⱼ s), ω = (√2, 2π, 4π, 6π, 8π, 10π, 12π),
 c = (10⁹, 3322500, −7609135, 1190194, −731476, −1680572, 1141360)/10⁹.
 
-Certified: 3/4 ≤ v ≤ 1 on [−1/2,1/2] (min 0.750213…, max 0.995633…), and
+Certified: 3/4 ≤ v ≤ 1 on [−1/2,1/2] (min 0.750213…, max 0.995633…),
+v is nonincreasing on [0,1/2], and
 
-    H(v) = 0.67245704141454… ≥ H_cert := 672457/10⁶.
+    H(v) = 0.67245704141454… ≥ H_cert := 3362285207/(5·10⁹).
 
 ## 2. Sharp block profile
 
@@ -40,30 +41,34 @@ h(E) ≥ (h(A)/A)·E on [0,A].
 
 w = k_v², y_j = g₁+…+g_j,
 
-    F(g) = (1/2300)Σgᵢ + Σ_{i<j} a_{ij} w(y_j−y_i) ≥ 1/200            (†)
+    F(g) = (1/2736)Σgᵢ + Σ_{i<j} a_{ij} w(y_j−y_i) ≥ 891/200000       (†)
 
 for all g ≥ 0, with the exact rational weights of
-[`data/candidate-weighted-p1.json`](../data/candidate-weighted-p1.json)
+[`data/candidate-retuned-p2736.json`](../data/candidate-retuned-p2736.json)
 (reflection symmetric; every span capacity Σᵢ a_{i,i+r} = 2 exactly).
-Certified by exhaustive interval subdivision: 1,000,984 nodes, grid 1/4000
-([certificate](../certificates/weighted-p1-grid4000.txt)).
+Certified by exhaustive interval subdivision: 2,168,370 nodes, grid 1/4000
+([certificate](../certificates/retuned-p2736-grid4000.txt)).
 
 ## 4. Deduction
 
-q = 6, m = 257, ε = 1/200, p = 1/2300, B_p = 6p = 3/1150.
+q = 6, m = 272, ε = 891/200000, p = 1/2736, B_p = 6p = 1/456.
 
 - Summing (†) over the m−q windows of an m-point block of consecutive simple
   zeros (pair weight totals ≤ 2 by capacity; each gap in ≤ 6 windows):
-  E_B + B_p·span(B) ≥ A := ε(m−q) = 251/200.
-- Sharp profile + chord (R = h(A) = 2√A−1 = 1.24053565…, η = R/A):
-  tr Ψ(G_B) + ηB_p·span(B) ≥ R − o(1).
+  E_B + B_p·span(B) ≥ A := ε(m−q) = 1.18503.
+- Put R = h(A) = 2√A−1 = 1.1771816644… and η = R/A. If
+  B_p·span(B) ≥ A, the pressure term already gives R after multiplication by
+  η. Otherwise span(B) < A/B_p is uniformly bounded, so the compact-uniform
+  Gram-kernel asymptotic applies to every pair in the fixed-size block. The
+  sharp profile and its chord then give
+  tr Ψ(G_B) + ηB_p·span(B) ≥ R − o(1), uniformly in B.
 - Convex pinching + averaging over the m block offsets (each interior gap
   charged ≤ m−1 of m times; total normalized span ≤ N+o(N)):
   tr Ψ(M) ≥ (R/m)S − ηB_p((m−1)/m)N − o(N).
 - Insert into (1) with H(v) ≥ H_cert and rearrange:
 
-      S/N ≥ (257·H_cert − η·(3/1150)·256) / (257 − R)
-          = 0.6731376306993446…  ≥  420711/625000.
+      S/N ≥ (272·H_cert − η·(1/456)·271) / (272 − R)
+          = 0.6732001170127618…  >  1683/2500.
 
 Sanity gate: with the unit cap (η = 1, R = A ≤ 1) and ainta's parameters
 (ε = 19/5000, p = 1/3000, m = 269, MT window) the same formula reproduces
@@ -72,6 +77,8 @@ interval certificate (707,797 nodes, verified).
 
 ## 5. Dependencies
 
-The finite certificates prove §1 (window bounds + H), §3 (†), and the §4
-arithmetic. §0 and the o(N) uniformity are cited from the Anthropic paper /
-Lean artifact and ainta's stability argument (independently audited, twice).
+The finite certificates prove §1 (window bounds, monotonicity, and H), §3
+(†), and the §4 arithmetic. §0 and the compact-uniform asymptotics are cited
+from the Anthropic paper / Lean artifact and ainta's stability argument. The
+new profile has not yet been instantiated as an `AdmWindow` in Lean, and the
+stability/square-root assembly is not yet formalized end to end.
