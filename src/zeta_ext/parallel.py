@@ -32,6 +32,7 @@ def _spec_to_primitives(spec: CertificateSpec) -> Dict:
         "grid": spec.grid,
         "precision": spec.precision,
         "extra_cells": spec.extra_cells,
+        "use_tangent": spec.use_tangent,
     }
 
 
@@ -54,6 +55,7 @@ def _spec_from_primitives(data: Dict) -> CertificateSpec:
         grid=data["grid"],
         precision=data["precision"],
         extra_cells=data["extra_cells"],
+        use_tangent=data.get("use_tangent", True),
     )
 
 

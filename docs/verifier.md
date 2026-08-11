@@ -60,3 +60,13 @@ binary64 tables. These are reproducible under the pinned python-flint;
 the previous record's repository left its dependency unpinned, which is why
 its committed auxiliary hash drifts under 0.9.0 (its certificate still
 verifies; the drift is packaging, not mathematics — we pin to avoid this).
+
+## Hardening re-verification (no tangent pruning)
+
+`certificates/weighted-p1-grid4000-no-tangent.txt` records a second,
+independent certification of F ≥ 1/200 with the convex-tangent pruner
+disabled (`use_tangent=False`): 40,511,110 nodes of pure interval
+subdivision. In this mode the proof uses only the per-cell lower-bound
+tables for w, a code path fully exercised by the correctness gate; an error
+in the derivative enclosures could then only cause a false *failure*. Both
+runs share identical table hashes.

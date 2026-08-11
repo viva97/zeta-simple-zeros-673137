@@ -40,7 +40,7 @@ Certificate-class ceiling (marked-configuration law in the Lean artifact):
    $F(g_1..g_6)\ge 1/200$ for all nonnegative gaps — certified by exhaustive
    interval subdivision (1,000,984 nodes).
 3. **A sharp square-root tail for the block defect.**
-   $\operatorname{tr}\Psi(G)\ge h(E)$ with $h(E)=E$ for $E\le1$ and
+   $\mathrm{tr}\,\Psi(G)\ge h(E)$ with $h(E)=E$ for $E\le1$ and
    $h(E)=2\sqrt E-1$ for $E\ge1$ (sharp), replacing the unit cap of the
    previous argument and letting blocks run to $m=257$ points.
 

@@ -46,6 +46,11 @@ class CertificateSpec:
     grid: int = 4000
     precision: int = 128
     extra_cells: int = 8
+    # When False, the convex-tangent pruner is disabled and the certificate
+    # rests on pure interval subdivision only (slower; used as a hardening
+    # re-verification because table errors can then only cause false
+    # failure, never false certification).
+    use_tangent: bool = True
 
     def capacity_ok(self) -> bool:
         for r in range(1, self.q + 1):
@@ -366,7 +371,7 @@ def verify_general(
             interval_pruned += 1
             continue
 
-        tangent_lower = convex_tangent_lower(box)
+        tangent_lower = convex_tangent_lower(box) if spec.use_tangent else None
         if tangent_lower is not None and tangent_lower >= target_arb:
             pruned += 1
             tangent_pruned += 1
